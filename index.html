@@ -217,6 +217,12 @@
     <!-- USERS -->
     <section id="tab-users" class="tabpane hidden">
       <div class="card">
+        <div class="card__head"><h2>Starting password</h2></div>
+        <p class="small muted">New logins and password resets start with this password. Each person must choose their own at their first sign-in. Changing it does not affect anyone who has already set a password.</p>
+        <div class="row"><div class="grow"><input class="input" id="sp-pw" autocomplete="off" autocapitalize="none" placeholder="At least 8 letters and numbers"></div><button class="btn btn--sm" id="sp-save">Save starting password</button></div>
+        <div id="sp-msg"></div>
+      </div>
+      <div class="card">
         <div class="card__head"><h2>Employee logins</h2>
           <div class="row"><button class="btn btn--ghost btn--sm" id="u-bulk">Add many</button><button class="btn btn--sm" id="u-add">+ Add employee</button></div>
         </div>
