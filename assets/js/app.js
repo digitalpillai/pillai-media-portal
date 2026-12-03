@@ -6,6 +6,7 @@
 
   /* ================= helpers ================= */
   var S = { token: null, user: null, locations: [], categories: [], today: '', limits: {}, queue: [], uploading: false, admin: null };
+  var directUploads = true;  // set to false if the browser cannot reach Google Drive directly
   var $ = function (id) { return document.getElementById(id); };
   // The address staff are given for the portal (shown in WhatsApp messages and the new-logins list).
   var PORTAL_LINK = (window.PORTAL_CONFIG || {}).PORTAL_LINK || location.href.split(/[?#]/)[0];
@@ -487,18 +488,43 @@
                                    fileName: f.name, mimeType: f.type, size: f.size })
       .then(function (st) {
         var offset = 0, chunk = st.chunkBytes, fails = 0;
+        var direct = !!st.sessionUrl && directUploads;
+        // Sends one piece straight to Google Drive. Returns {done, fileId} or {done:false, next}.
+        function sendDirect(end) {
+          return fetch(st.sessionUrl, {
+            method: 'PUT',
+            headers: { 'Content-Range': 'bytes ' + offset + '-' + end + '/' + f.size },
+            body: f.slice(offset, end + 1)
+          }).then(function (res) {
+            if (res.status === 200 || res.status === 201) return res.json().then(function (j) { return { done: true, fileId: j.id }; });
+            if (res.status === 308) {
+              var m = /bytes=0-(\d+)/.exec(res.headers.get('Range') || '');
+              return { done: false, next: m ? Number(m[1]) + 1 : null };
+            }
+            throw new Error('DRIVE_' + res.status);
+          });
+        }
         function step() {
           if (offset >= f.size) return Promise.resolve({ done: true });
-          return readChunk(f.slice(offset, Math.min(offset + chunk, f.size)))
-            .then(function (b64) { return api('apiUploadChunk', st.uploadId, offset, b64); })
+          var end = Math.min(offset + chunk, f.size) - 1;
+          var piece = direct ? sendDirect(end)
+            : readChunk(f.slice(offset, end + 1)).then(function (b64) { return api('apiUploadChunk', st.uploadId, offset, b64); });
+          return piece
             .then(function (r) {
               fails = 0;
               if (it.status === 'waiting') it.status = 'uploading';
-              if (r.done) return r;
-              offset = r.next; it.progress = offset / f.size * 100; updateItem(i);
-              return step();
+              if (r.done) return direct ? api('apiFinishUpload', st.uploadId, r.fileId) : r;
+              // If the browser cannot read Drive's Range header, ask the server where Drive is up to.
+              var ahead = r.next != null ? Promise.resolve({ done: false, next: r.next }) : api('apiUploadStatus', st.uploadId);
+              return ahead.then(function (s) {
+                if (s.done) return s;
+                offset = s.next; it.progress = offset / f.size * 100; updateItem(i);
+                return step();
+              });
             }, function (err) {
               var msg = cleanErr(err);
+              // The browser could not reach Drive directly (for example, blocked by the browser): use the relay for all later files.
+              if (direct && offset === 0 && err instanceof TypeError) { directUploads = false; direct = false; return step(); }
               if (FATAL.test(msg) || /UPLOAD_EXPIRED/.test(msg) || ++fails > 8) throw err;
               it.status = 'waiting'; updateItem(i);
               var wait = Math.min(30000, 1500 * Math.pow(2, fails - 1));
