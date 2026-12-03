@@ -837,6 +837,7 @@
   /* ================= admin: users & locations ================= */
   function loadAdmin() {
     loading('users-out'); loading('locs-out');
+    loadStartingPassword();
     return api('apiAdminData').then(function (d) { S.admin = d; renderUsers(); renderLocs(); })
       .catch(function (e) { note('users-out', 'err', esc(cleanErr(e))); note('locs-out', 'err', esc(cleanErr(e))); });
   }
@@ -921,6 +922,17 @@
       });
   }
   $('u-add').onclick = function () { userForm(null); };
+
+  function loadStartingPassword() {
+    return api('apiGetStartingPassword').then(function (r) { $('sp-pw').value = r.password; })
+      .catch(function (e) { note('sp-msg', 'err', esc(cleanErr(e))); });
+  }
+  $('sp-save').onclick = function () {
+    busy($('sp-save'), true);
+    api('apiSetStartingPassword', $('sp-pw').value).then(function () {
+      busy($('sp-save'), false); note('sp-msg', 'ok', 'Saved. New logins and password resets will use this password.');
+    }).catch(function (e) { busy($('sp-save'), false); note('sp-msg', 'err', esc(cleanErr(e))); });
+  };
 
   function resetPw(loginId) {
     modal('<h2>Reset password for ' + esc(loginId) + '?</h2><p>A new temporary password will be created. The person will be signed out everywhere and must set a new password at the next sign-in.</p><div class="modal__foot"><button class="btn btn--ghost" data-close>Cancel</button><button class="btn" id="rp-ok">Reset password</button></div>', function () {
