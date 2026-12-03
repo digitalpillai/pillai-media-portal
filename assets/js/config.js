@@ -6,6 +6,6 @@
  * PORTAL_LINK  The address staff open, used in WhatsApp messages and login lists.
  */
 window.PORTAL_CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/PASTE_YOUR_DEPLOYMENT_ID_HERE/exec',
+  API_URL: 'https://script.google.com/macros/s/AKfycbwQMlgdxuyT4QnvZLog72SHR3LdYfJKGPDp08mtcs4WBSOZXZ9lNlxJRjicg0Zi8c7fGg/exec',
   PORTAL_LINK: 'https://digitalpillai.github.io/pillai-media-portal/'
 };
