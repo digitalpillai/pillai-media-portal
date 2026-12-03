@@ -276,6 +276,7 @@
     $('me-role').textContent = S.user.role;
     var tabs = TABS.filter(function (t) { return t.roles.indexOf(S.user.role) >= 0; });
     $('tabs').classList.toggle('hidden', tabs.length < 2);
+    document.querySelector('[data-act="change-pw"]').classList.toggle('hidden', S.user.role !== 'admin');  // only the admin changes passwords
     $('tabs-in').innerHTML = tabs.map(function (t) { return '<button class="tab" data-tab="' + t.id + '">' + t.label + '</button>'; }).join('');
     $('tabs-in').querySelectorAll('.tab').forEach(function (b) { b.onclick = function () { openTab(b.dataset.tab); }; });
     loaded = {};
@@ -881,7 +882,7 @@
   }
 
   function shareText(r) {
-    return 'Pillai & Sons Media Portal\nLogin ID: ' + r.loginId + '\nTemporary password: ' + r.tempPassword + '\nOpen: ' + PORTAL_LINK + '\nYou will be asked to set your own password.';
+    return 'Pillai & Sons Media Portal\nLogin ID: ' + r.loginId + '\nTemporary password: ' + r.tempPassword + '\nOpen: ' + PORTAL_LINK + '\nThe admin manages this password. Ask the admin if you need it changed.';
   }
   function showSecret(title, r) {
     var t = shareText(r);
@@ -935,7 +936,7 @@
   };
 
   function resetPw(loginId) {
-    modal('<h2>Reset password for ' + esc(loginId) + '?</h2><p>A new temporary password will be created. The person will be signed out everywhere and must set a new password at the next sign-in.</p><div class="modal__foot"><button class="btn btn--ghost" data-close>Cancel</button><button class="btn" id="rp-ok">Reset password</button></div>', function () {
+    modal('<h2>Reset password for ' + esc(loginId) + '?</h2><p>The password will be set to the current starting password. The person will be signed out everywhere. Only the admin can change it.</p><div class="modal__foot"><button class="btn btn--ghost" data-close>Cancel</button><button class="btn" id="rp-ok">Reset password</button></div>', function () {
       $('rp-ok').onclick = function () {
         busy($('rp-ok'), true);
         api('apiResetPassword', loginId).then(function (r) { showSecret('Password reset', r); loadAdmin(); })
