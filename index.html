@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#14161A">
+  <title>Employee Media Portal | Pillai &amp; Sons</title>
+  <link rel="icon" href="assets/img/logo.png">
+  <link rel="apple-touch-icon" href="assets/img/logo.png">
+  <link rel="stylesheet" href="assets/css/portal.css">
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<section id="view-login" class="auth">
+  <div class="auth__card">
+    <div class="auth__brand">
+      <img class="logo" src="assets/img/logo.png" alt="Pillai &amp; Sons">
+      <h1>Employee Media Portal</h1>
+      <p>Pillai &amp; Sons Motor Company · Staff only</p>
+    </div>
+    <form id="login-form" autocomplete="on">
+      <div class="field">
+        <label class="f" for="login-id">Login ID</label>
+        <input class="input" id="login-id" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </div>
+      <div class="field">
+        <label class="f" for="login-pw">Password</label>
+        <div class="pw-wrap">
+          <input class="input" id="login-pw" name="password" type="password" autocomplete="current-password" required>
+          <button type="button" class="link small" data-toggle-pw="login-pw">Show</button>
+        </div>
+      </div>
+      <div id="login-msg"></div>
+      <button class="btn btn--block" id="login-btn" type="submit">Sign in</button>
+      <p class="small muted" style="text-align:center;margin:14px 0 0">Forgot your password? Ask the digital marketing team to reset it.</p>
+    </form>
+  </div>
+</section>
+
+<!-- ============ CHANGE PASSWORD ============ -->
+<section id="view-change" class="auth hidden">
+  <div class="auth__card">
+    <div class="auth__brand">
+      <img class="logo" src="assets/img/logo.png" alt="">
+      <h1>Set your password</h1>
+      <p id="change-intro">Please choose your own password before you continue.</p>
+    </div>
+    <form id="change-form">
+      <div class="field">
+        <label class="f" for="pw-cur">Current / temporary password</label>
+        <input class="input" id="pw-cur" type="password" autocomplete="current-password" required>
+      </div>
+      <div class="field">
+        <label class="f" for="pw-new">New password</label>
+        <div class="pw-wrap">
+          <input class="input" id="pw-new" type="password" autocomplete="new-password" required>
+          <button type="button" class="link small" data-toggle-pw="pw-new">Show</button>
+        </div>
+        <div class="small muted" id="pw-rule"></div>
+      </div>
+      <div class="field">
+        <label class="f" for="pw-new2">Type new password again</label>
+        <input class="input" id="pw-new2" type="password" autocomplete="new-password" required>
+      </div>
+      <div id="change-msg"></div>
+      <button class="btn btn--block" type="submit" id="change-btn">Save password</button>
+      <button class="btn btn--ghost btn--block hidden" type="button" id="change-cancel" style="margin-top:8px">Cancel</button>
+    </form>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="view-app" class="hidden">
+  <header class="topbar">
+    <div class="topbar__in">
+      <img class="logo" src="assets/img/logo.png" alt="">
+      <div class="topbar__title">Media Portal<small>Pillai &amp; Sons Motor Company</small></div>
+      <div class="topbar__user"><b id="me-name"></b><span id="me-role"></span></div>
+      <button class="menu-btn" id="menu-btn" aria-haspopup="true" aria-expanded="false" aria-label="Account menu">☰</button>
+    </div>
+    <div class="menu hidden" id="menu">
+      <button data-act="change-pw">Change password</button>
+      <button data-act="logout">Sign out</button>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs"><div class="tabs__in" id="tabs-in"></div></nav>
+
+  <main class="main">
+
+    <!-- UPLOAD -->
+    <section id="tab-upload" class="tabpane">
+      <div class="upload-grid">
+        <div>
+          <div class="card">
+            <h2><span class="step">1</span>Location &amp; date</h2>
+            <div id="loc-box" class="field"></div>
+            <div class="row">
+              <div class="grow">
+                <label class="f" for="up-date">Date of the activity</label>
+                <input class="input" type="date" id="up-date">
+              </div>
+            </div>
+            <div class="small muted" id="date-hint" style="margin-top:6px"></div>
+          </div>
+
+          <div class="card">
+            <h2><span class="step">2</span>Category</h2>
+            <div class="cats" id="cats" role="radiogroup" aria-label="Category"></div>
+            <div class="field" style="margin:14px 0 0">
+              <label class="f" for="up-desc">Short note <span class="muted">(optional)</span></label>
+              <input class="input" id="up-desc" maxlength="300" placeholder="e.g. Customer name &amp; model, event name, newspaper…">
+            </div>
+          </div>
+
+          <div class="card">
+            <h2><span class="step">3</span>Photos &amp; videos</h2>
+            <div class="drop" id="drop">
+              <div style="font-size:2rem">📷 🎬</div>
+              <div><b>Add photos and videos</b></div>
+              <div class="small muted">Up to <span id="lim-files"></span> files at a time · each up to <span id="lim-size"></span></div>
+              <div class="drop__btns">
+                <button class="btn btn--dark" type="button" id="pick-btn">Choose from gallery</button>
+                <button class="btn btn--ghost" type="button" id="cam-photo-btn">Take photo</button>
+                <button class="btn btn--ghost" type="button" id="cam-video-btn">Record video</button>
+              </div>
+              <input type="file" id="file-any" multiple accept="image/*,video/*" class="hidden">
+              <input type="file" id="file-photo" accept="image/*" capture="environment" class="hidden">
+              <input type="file" id="file-video" accept="video/*" capture="environment" class="hidden">
+            </div>
+            <ul class="queue" id="queue"></ul>
+            <div id="up-msg"></div>
+            <div class="summary">
+              <div class="small muted" id="q-summary">No files added yet.</div>
+              <div class="row">
+                <button class="btn btn--ghost hidden" type="button" id="clear-btn">Clear</button>
+                <button class="btn" type="button" id="upload-btn" disabled>Upload</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card__head"><h2>My uploads</h2><button class="btn btn--ghost btn--sm" id="recent-refresh">Refresh</button></div>
+            <div class="tiles" style="margin-bottom:10px">
+              <div class="tile"><b id="my-photos">–</b><span>Photos today</span></div>
+              <div class="tile"><b id="my-videos">–</b><span>Videos today</span></div>
+            </div>
+            <div class="small muted" style="margin-bottom:6px">Last 7 days</div>
+            <ul class="recent" id="recent"></ul>
+          </div>
+          <div class="card small">
+            <h3>Tips</h3>
+            <ul style="margin:0;padding-left:18px">
+              <li>Keep this page open until every file shows <b>Uploaded ✓</b>.</li>
+              <li>Use Wi-Fi for long videos when you can — the upload resumes by itself if the network drops.</li>
+              <li>Pick the date the photo was taken, not the day you upload it.</li>
+              <li>Upload one category at a time. Change the category, then add the next set.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard" class="tabpane hidden">
+      <div class="card">
+        <div class="card__head"><h2>Showroom dashboard</h2>
+          <div class="seg" id="d-period"><button data-p="day" class="is-on">Day-wise</button><button data-p="week">Week-wise</button><button data-p="month">Month-wise</button></div>
+        </div>
+        <div class="chips" id="dash-quick" style="margin-bottom:12px"></div>
+        <div class="row">
+          <div><label class="f" for="d-from">From</label><input class="input" type="date" id="d-from"></div>
+          <div><label class="f" for="d-to">To</label><input class="input" type="date" id="d-to"></div>
+          <div class="grow"><label class="f" for="d-loc">Location</label><select class="input" id="d-loc"></select></div>
+          <button class="btn btn--blue" id="d-go">Show</button>
+        </div>
+      </div>
+      <div id="dash-out"></div>
+    </section>
+
+    <!-- EMPLOYEES -->
+    <section id="tab-employees" class="tabpane hidden">
+      <div class="card">
+        <div class="card__head"><h2>Employee uploads</h2>
+          <div class="seg" id="e-period"><button data-p="day" class="is-on">Day-wise</button><button data-p="week">Week-wise</button><button data-p="month">Month-wise</button></div>
+        </div>
+        <div class="row">
+          <div><label class="f" for="e-from">From</label><input class="input" type="date" id="e-from"></div>
+          <div><label class="f" for="e-to">To</label><input class="input" type="date" id="e-to"></div>
+          <div class="grow"><label class="f" for="e-loc">Location</label><select class="input" id="e-loc"></select></div>
+          <button class="btn btn--blue" id="e-go">Show</button>
+        </div>
+      </div>
+      <div id="emp-out"></div>
+    </section>
+
+    <!-- UPLOADS LOG -->
+    <section id="tab-log" class="tabpane hidden">
+      <div class="card">
+        <div class="card__head"><h2>All uploads</h2></div>
+        <div class="row">
+          <div><label class="f" for="l-from">From</label><input class="input" type="date" id="l-from"></div>
+          <div><label class="f" for="l-to">To</label><input class="input" type="date" id="l-to"></div>
+          <div class="grow"><label class="f" for="l-loc">Location</label><select class="input" id="l-loc"></select></div>
+          <div class="grow"><label class="f" for="l-cat">Category</label><select class="input" id="l-cat"></select></div>
+          <div><label class="f" for="l-type">Type</label><select class="input" id="l-type"><option value="">All</option><option>Photo</option><option>Video</option></select></div>
+          <div><label class="f" for="l-user">Login ID</label><input class="input" id="l-user" placeholder="any"></div>
+          <button class="btn btn--blue" id="l-go">Show</button>
+        </div>
+      </div>
+      <div id="log-out"></div>
+    </section>
+
+    <!-- USERS -->
+    <section id="tab-users" class="tabpane hidden">
+      <div class="card">
+        <div class="card__head"><h2>Employee logins</h2>
+          <div class="row"><button class="btn btn--ghost btn--sm" id="u-bulk">Add many</button><button class="btn btn--sm" id="u-add">+ Add employee</button></div>
+        </div>
+        <div class="row" style="margin-bottom:12px">
+          <div class="grow"><input class="input" id="u-search" placeholder="Search name, login ID or location…"></div>
+          <div><select class="input" id="u-filter"><option value="">All roles</option><option>uploader</option><option>manager</option><option>admin</option><option value="inactive">Disabled</option></select></div>
+        </div>
+        <div id="users-out"></div>
+      </div>
+    </section>
+
+    <!-- LOCATIONS -->
+    <section id="tab-locations" class="tabpane hidden">
+      <div class="card">
+        <div class="card__head"><h2>Locations</h2><button class="btn btn--sm" id="loc-add">+ Add location</button></div>
+        <div id="locs-out"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="modal-root"></div>
+<div id="toast" class="toast hidden" role="status"></div>
+<div id="tip" class="tip hidden"></div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
